@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Unidad 1 – Fundamentos de la Educación Vial</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1923;
+    --surface: #1a2635;
+    --card: #243040;
+    --accent: #f5a623;
+    --accent2: #e84545;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --text: #eef2f7;
+    --muted: #7a8fa6;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+
+  /* HEADER */
+  .header { width: 100%; max-width: 700px; text-align: center; margin-bottom: 28px; }
+  .unit-badge { display: inline-block; background: var(--accent); color: #000; font-weight: 800; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 14px; border-radius: 20px; margin-bottom: 10px; }
+  .header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.6rem; letter-spacing: 2px; line-height: 1; color: #fff; }
+  .header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+  .progress-bar-wrap { background: var(--surface); border-radius: 10px; height: 8px; margin-top: 18px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #f7c95e); border-radius: 10px; transition: width 0.5s ease; }
+
+  /* CARD */
+  .quiz-card { background: var(--card); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 700px; box-shadow: 0 8px 40px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.06); animation: slideIn 0.4s ease; }
+  @keyframes slideIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  .q-counter { font-size: 0.8rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .q-text { font-size: 1.2rem; font-weight: 700; line-height: 1.5; margin-bottom: 24px; color: #fff; }
+  .q-type-badge { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; background: rgba(245,166,35,0.15); color: var(--accent); border: 1px solid rgba(245,166,35,0.3); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option { background: var(--surface); border: 2px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 18px; cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--text); transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: rgba(245,166,35,0.08); transform: translateX(4px); }
+  .option.correct { border-color: var(--green); background: rgba(46,204,113,0.12); color: #2ecc71; }
+  .option.wrong { border-color: var(--red); background: rgba(231,76,60,0.12); color: #e74c3c; }
+  .option.disabled { cursor: default; }
+  .option-letter { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+
+  /* TRUE/FALSE */
+  .tf-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tf-btn { background: var(--surface); border: 2px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 28px 16px; cursor: pointer; font-size: 1.3rem; font-weight: 800; color: var(--text); transition: all 0.25s; text-align: center; }
+  .tf-btn:hover:not(.disabled) { transform: scale(1.04); }
+  .tf-btn.true-btn:hover:not(.disabled) { border-color: var(--green); background: rgba(46,204,113,0.1); }
+  .tf-btn.false-btn:hover:not(.disabled) { border-color: var(--red); background: rgba(231,76,60,0.1); }
+  .tf-btn.correct { border-color: var(--green); background: rgba(46,204,113,0.15); color: #2ecc71; }
+  .tf-btn.wrong { border-color: var(--red); background: rgba(231,76,60,0.15); color: #e74c3c; }
+  .tf-icon { font-size: 2.5rem; margin-bottom: 8px; display: block; }
+
+  /* IMAGE PICK */
+  .img-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .img-option { background: var(--surface); border: 3px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px 14px; cursor: pointer; transition: all 0.25s; text-align: center; }
+  .img-option:hover:not(.disabled) { border-color: var(--accent); transform: scale(1.03); }
+  .img-option .img-emoji { font-size: 3rem; margin-bottom: 10px; display: block; }
+  .img-option .img-label { font-size: 0.9rem; font-weight: 700; }
+  .img-option.correct { border-color: var(--green); background: rgba(46,204,113,0.1); }
+  .img-option.wrong { border-color: var(--red); background: rgba(231,76,60,0.1); }
+
+  /* FEEDBACK */
+  .feedback { margin-top: 18px; padding: 14px 18px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; line-height: 1.5; display: none; }
+  .feedback.show { display: block; animation: fadeIn 0.3s; }
+  .feedback.correct { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.3); color: #2ecc71; }
+  .feedback.wrong { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.25); color: #e87070; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  /* NEXT BUTTON */
+  .btn-next { margin-top: 22px; width: 100%; padding: 15px; background: var(--accent); color: #000; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; border: none; border-radius: 12px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; display: none; transition: all 0.2s; }
+  .btn-next:hover { background: #ffc04d; transform: translateY(-2px); }
+  .btn-next.show { display: block; }
+
+  /* RESULTS */
+  .results { text-align: center; padding: 20px; width: 100%; max-width: 700px; }
+  .results-card { background: var(--card); border-radius: var(--radius); padding: 40px 32px; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 40px rgba(0,0,0,0.4); }
+  .score-circle { width: 140px; height: 140px; border-radius: 50%; border: 6px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-direction: column; margin: 0 auto 24px; background: rgba(245,166,35,0.08); }
+  .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: var(--accent); line-height: 1; }
+  .score-den { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  .results-title { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; margin-bottom: 10px; }
+  .results-msg { color: var(--muted); font-size: 1rem; margin-bottom: 28px; }
+  .btn-restart { background: var(--accent); color: #000; border: none; padding: 14px 36px; border-radius: 12px; font-family: 'Nunito',sans-serif; font-size: 1rem; font-weight: 800; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s; }
+  .btn-restart:hover { background: #ffc04d; transform: translateY(-2px); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="unit-badge">Unidad 1</div>
+  <h1>Fundamentos de la Educación Vial</h1>
+  <p>5 preguntas · Licencia Tipo E · Ecuador</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="quiz-card" id="quizCard"></div>
+<div class="results hidden" id="resultsScreen"></div>
+
+<script>
+const questions = [
+  {
+    type: 'multiple',
+    counter: 'Pregunta 1 de 5',
+    badge: '🔤 Opción múltiple',
+    question: '¿Cuáles son los tres componentes de la "trilogía vial" que determinan la seguridad en el tránsito?',
+    options: [
+      'Velocidad, frenado y maniobra',
+      'Ser humano, vehículo y vía/entorno',
+      'Conductor, policía y señalización',
+      'Licencia, seguro y revisión técnica'
+    ],
+    correct: 1,
+    feedback: '✅ ¡Correcto! Los tres factores del tránsito son el ser humano, el vehículo y la vía/entorno. El factor humano es el más determinante en la siniestralidad.'
+  },
+  {
+    type: 'truefalse',
+    counter: 'Pregunta 2 de 5',
+    badge: '✅ Verdadero o Falso',
+    question: 'La Licencia Tipo E habilita únicamente para conducir camiones pequeños de menos de 3.5 toneladas en Ecuador.',
+    correct: false,
+    feedback: '❌ FALSO. La Licencia Tipo E habilita para conducir vehículos articulados y de CARGA PESADA, como tracto-camiones, que superan las 3.5 toneladas.'
+  },
+  {
+    type: 'image',
+    counter: 'Pregunta 3 de 5',
+    badge: '🖼️ Elige la imagen',
+    question: '¿Cuál de estos organismos es la principal autoridad de tránsito y movilidad a nivel NACIONAL en Ecuador?',
+    options: [
+      { emoji: '🏛️', label: 'ANT – Agencia Nacional de Tránsito' },
+      { emoji: '🏙️', label: 'GAD – Gobierno Autónomo Descentralizado' },
+      { emoji: '🚔', label: 'Policía Nacional del Ecuador' },
+      { emoji: '📋', label: 'MTOP – Ministerio de Transporte' }
+    ],
+    correct: 0,
+    feedback: '✅ ¡Correcto! La ANT (Agencia Nacional de Tránsito) es el organismo rector del tránsito, transporte y seguridad vial en Ecuador.'
+  },
+  {
+    type: 'truefalse',
+    counter: 'Pregunta 4 de 5',
+    badge: '✅ Verdadero o Falso',
+    question: 'El objetivo de la Educación Vial es que los conductores memoricen las leyes, no necesariamente que las comprendan ni apliquen.',
+    correct: false,
+    feedback: '❌ FALSO. El objetivo es que el conductor COMPRENDA por qué existen las leyes, cómo aplicarlas y cómo salvar vidas, incluyendo la propia. El enfoque es práctico y reflexivo.'
+  },
+  {
+    type: 'multiple',
+    counter: 'Pregunta 5 de 5',
+    badge: '🔤 Opción múltiple',
+    question: '¿Cuál es la ley que constituye el marco legal principal del tránsito en Ecuador, alineada con la normativa ANT?',
+    options: [
+      'Código Orgánico Integral Penal (COIP)',
+      'Reglamento Interno de la ANT',
+      'Ley Orgánica de Transporte Terrestre, Tránsito y Seguridad Vial (LOTTTSV)',
+      'Constitución de la República del Ecuador'
+    ],
+    correct: 2,
+    feedback: '✅ ¡Correcto! La LOTTTSV es el marco legal principal. El COIP complementa tipificando los delitos de tránsito y sus penas.'
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function render() {
+  const q = questions[current];
+  const card = document.getElementById('quizCard');
+  document.getElementById('progressBar').style.width = `${(current / questions.length) * 100}%`;
+  answered = false;
+
+  let html = `<div class="q-counter">${q.counter}</div>
+    <div class="q-type-badge">${q.badge}</div>
+    <div class="q-text">${q.question}</div>`;
+
+  if (q.type === 'multiple') {
+    html += `<div class="options" id="optionsArea">`;
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, i) => {
+      html += `<div class="option" onclick="checkAnswer(${i})" id="opt${i}">
+        <div class="option-letter">${letters[i]}</div>${opt}</div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'truefalse') {
+    html += `<div class="tf-options">
+      <div class="tf-btn true-btn" onclick="checkTF(true)" id="tfTrue">
+        <span class="tf-icon">✅</span>VERDADERO</div>
+      <div class="tf-btn false-btn" onclick="checkTF(false)" id="tfFalse">
+        <span class="tf-icon">❌</span>FALSO</div>
+    </div>`;
+  } else if (q.type === 'image') {
+    html += `<div class="img-options">`;
+    q.options.forEach((opt, i) => {
+      html += `<div class="img-option" onclick="checkAnswer(${i})" id="opt${i}">
+        <span class="img-emoji">${opt.emoji}</span>
+        <div class="img-label">${opt.label}</div></div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="feedback" id="feedbackBox"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">${current < questions.length - 1 ? '→ SIGUIENTE PREGUNTA' : '🏁 VER RESULTADOS'}</button>`;
+
+  card.innerHTML = html;
+}
+
+function checkAnswer(selected) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const isCorrect = selected === q.correct;
+  if (isCorrect) score++;
+  const allOpts = document.querySelectorAll('.option, .img-option');
+  allOpts.forEach(o => o.classList.add('disabled'));
+  document.getElementById(`opt${selected}`).classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) document.getElementById(`opt${q.correct}`).classList.add('correct');
+  showFeedback(isCorrect, q.feedback);
+}
+
+function checkTF(val) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const isCorrect = val === q.correct;
+  if (isCorrect) score++;
+  document.getElementById('tfTrue').classList.add('disabled');
+  document.getElementById('tfFalse').classList.add('disabled');
+  const chosen = val ? 'tfTrue' : 'tfFalse';
+  const correct = q.correct ? 'tfTrue' : 'tfFalse';
+  document.getElementById(chosen).classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) document.getElementById(correct).classList.add('correct');
+  showFeedback(isCorrect, q.feedback);
+}
+
+function showFeedback(isCorrect, text) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = text;
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) showResults();
+  else render();
+}
+
+function showResults() {
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('quizCard').classList.add('hidden');
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = pct === 100 ? '🏆 ¡Perfecto! Dominas los fundamentos.' :
+            pct >= 80 ? '🎯 ¡Muy bien! Sólida comprensión del marco legal.' :
+            pct >= 60 ? '📚 Bien, pero repasa los conceptos clave.' :
+            '🔄 Te recomendamos releer la Unidad 1 antes de continuar.';
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  document.getElementById('resultsScreen').innerHTML = `
+    <div class="results-card">
+      <div class="score-circle">
+        <div class="score-num">${score}/${questions.length}</div>
+        <div class="score-den">${pct}%</div>
+      </div>
+      <div class="results-title">RESULTADO FINAL</div>
+      <div class="results-msg">${msg}</div>
+      <button class="btn-restart" onclick="restart()">↺ INTENTAR DE NUEVO</button>
+    </div>`;
+}
+
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quizCard').classList.remove('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
